@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-qr-mode="flip">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -682,6 +682,289 @@
 
     .qr-frame {
       border-radius: 6px !important;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms,
+                  transform 280ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
+    }
+
+    /* Smooth accordion drawer (0fr -> 1fr) + one-shot scanner sweep */
+    .qr-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  margin-top 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      margin-top: -10px;
+    }
+
+    .qr-drawer.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 0;
+    }
+
+    .qr-drawer-inner {
+      overflow: hidden;
+    }
+
+    .qr-drawer.open .qr-frame {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .qr-panel {
+      display: flex !important;
+    }
+
+    .qr-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 0%, #0070d1 50%, transparent 100%);
+      box-shadow: 0 0 10px 2px rgba(0, 112, 209, 0.55);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .qr-drawer.open .qr-scan-line {
+      animation: qr-scan-once 560ms cubic-bezier(0.22, 1, 0.36, 1) 120ms 1;
+    }
+
+    @keyframes qr-scan-once {
+      0% { transform: translateY(4px); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(176px); opacity: 0; }
+    }
+
+    .qr-chevron {
+      margin-left: auto;
+      opacity: 0.65;
+      transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-qr-toggle.open .qr-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Platform store links row (App Store + Google Play) */
+    .store-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .store-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 4px;
+      background: var(--btn-glass-bg);
+      border: 1px solid var(--btn-glass-border);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .store-link:hover {
+      background: var(--btn-glass-hover);
+      border-color: var(--text-muted);
+    }
+
+    .store-link svg {
+      flex-shrink: 0;
+      opacity: 0.9;
+    }
+
+    /* Variant 3: Clean GPU 3D Flip 180deg (zero filter/backdrop-filter flattening!) */
+    [data-qr-mode="flip"] .card {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: #101013 !important;
+      overflow: visible !important;
+    }
+
+    html[data-theme="light"][data-qr-mode="flip"] .card {
+      background: #ffffff !important;
+    }
+
+    .flip-scene {
+      perspective: 1450px;
+      width: 100%;
+    }
+
+    .flip-scene.is-turning {
+      animation: flip-scene-breathe 760ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes flip-scene-breathe {
+      0% { transform: scale(1); }
+      38% { transform: scale(0.955); }
+      100% { transform: scale(1); }
+    }
+
+    .flip-card {
+      position: relative;
+      display: grid;
+      width: 100%;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    [data-qr-mode="flip"] .flip-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-front {
+      grid-area: 1 / 1;
+      transform: rotateY(0deg) translateZ(1px);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .flip-back {
+      display: none;
+    }
+
+    [data-qr-mode="flip"] .flip-back {
+      grid-area: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: rotateY(180deg) translateZ(1px);
+      background: var(--surface-glass);
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    /* Circular chronometer ring around 6-digit code in Flip mode */
+    .ring-wrap {
+      display: none;
+      position: relative;
+      width: 196px;
+      height: 196px;
+      margin: 4px auto 6px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    [data-qr-mode="flip"] .ring-wrap {
+      display: flex;
+    }
+
+    [data-qr-mode="flip"] .code-main,
+    [data-qr-mode="flip"] .timer-track {
+      display: none !important;
+    }
+
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--track-bg);
+      stroke-width: 3;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      will-change: stroke-dashoffset;
+    }
+
+    .ring-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .ring-code {
+      font-family: var(--font-mono);
+      font-size: 27px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      font-variant-numeric: tabular-nums;
+      color: var(--code-color);
+      line-height: 1.1;
+    }
+
+    .ring-next {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    [data-qr-mode="flip"] .qr-drawer {
+      display: none !important;
+    }
+
+    [data-qr-mode="flip"] .flip-back .qr-frame {
+      opacity: 1;
+      transform: none;
+      min-width: 164px;
+      min-height: 164px;
+      padding: 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-qr-mode="flip"] .flip-back #qrcode-flip img,
+    [data-qr-mode="flip"] .flip-back #qrcode-flip canvas {
+      width: 148px !important;
+      height: 148px !important;
+    }
+
+    .btn-subtle {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .btn-qr-toggle:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .qr-drawer, .qr-frame, .qr-chevron, .flip-card { transition: none !important; }
+      .qr-drawer.open .qr-scan-line { animation: none !important; }
     }
   </style>
 </head>
@@ -764,44 +1047,99 @@
         </div>
       </div>
 
-      <!-- 2FA TOTP Code Box -->
-      <div class="code-box">
-        <div class="code-top">
-          <span>Sign-in code</span>
-          <span id="timer-text" class="timer-num">30s</span>
-        </div>
+      <!-- 2FA TOTP Code Box (with optional 3D Flip back for Variant 3) -->
+      <div class="flip-scene">
+        <div id="flip-card" class="flip-card">
+          <div class="code-box flip-front">
+            <div class="code-top">
+              <span>Sign-in code</span>
+              <span id="timer-text" class="timer-num">30s</span>
+            </div>
 
-        <div class="code-main" onclick="copyCode()" title="Click to copy">
-          <div id="code-val" class="code-val">------</div>
-          <div id="next-code-wrap" class="code-next">Next code: <span id="next-code-val">------</span></div>
-        </div>
+            <div class="code-main" onclick="copyCode()" title="Click to copy">
+              <div id="code-val" class="code-val">------</div>
+              <div id="next-code-wrap" class="code-next">Next code: <span id="next-code-val">------</span></div>
+            </div>
 
-        <div class="timer-track">
-          <div id="progress" class="timer-bar"></div>
-        </div>
+            <div class="ring-wrap" onclick="copyCode()" title="Click to copy">
+              <svg class="ring-svg" viewBox="0 0 196 196" aria-hidden="true">
+                <circle class="ring-bg" cx="98" cy="98" r="90"></circle>
+                <circle id="ring-fg" class="ring-fg" cx="98" cy="98" r="90" stroke-dasharray="565.487" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="ring-center">
+                <div id="ring-code-val" class="ring-code">------</div>
+                <div class="ring-next">Next: <span id="ring-next-val">------</span></div>
+              </div>
+            </div>
 
-        <button id="btn-copy-code" class="btn-primary" onclick="copyCode()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-          </svg>
-          <span id="btn-copy-txt">Copy</span>
-        </button>
+            <div class="timer-track">
+              <div id="progress" class="timer-bar"></div>
+            </div>
+
+            <button id="btn-copy-code" class="btn-primary" onclick="copyCode()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span id="btn-copy-txt">Copy</span>
+            </button>
+          </div>
+
+          <div class="flip-back">
+            <div class="qr-frame">
+              <div id="qrcode-flip"></div>
+            </div>
+            <div class="qr-caption">Scan in Google Authenticator</div>
+            <button class="btn-subtle" onclick="copySecretKey()">Copy key (manual setup)</button>
+            <div class="store-links">
+              <a class="store-link" href="https://apps.apple.com/ru/app/google-authenticator/id388497605" target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.96 1.08.08 2.16-.54 2.83-1.34"/></svg>
+                <span>App Store</span>
+              </a>
+              <a class="store-link" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=ru" target="_blank" rel="noopener noreferrer">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.609 1.814 13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.517.224-.982.609-1.33zm10.89 10.893 2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198 2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658 16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
+                <span>Google Play</span>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Collapsed QR Toggle -->
-      <button id="qr-toggle-btn" class="btn-qr-toggle" onclick="toggleQr()">
+      <button id="qr-toggle-btn" class="btn-qr-toggle" onclick="toggleQr()" aria-expanded="false">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3"/>
         </svg>
         <span id="qr-toggle-label">Show QR code</span>
+        <svg class="qr-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
       </button>
 
-      <div id="qr-panel" class="qr-panel hidden">
-        <div class="qr-frame">
-          <div id="qrcode"></div>
+      <div id="qr-drawer" class="qr-drawer">
+        <div class="qr-drawer-inner">
+          <div id="qr-panel" class="qr-panel">
+            <div class="qr-frame">
+              <div id="qrcode"></div>
+              <div class="qr-scan-line" aria-hidden="true"></div>
+            </div>
+            <div class="qr-caption">Scan in Google Authenticator</div>
+            <button class="btn-subtle" onclick="copySecretKey()">Copy key (manual setup)</button>
+            <div class="store-links">
+              <a class="store-link" href="https://apps.apple.com/ru/app/google-authenticator/id388497605" target="_blank" rel="noopener noreferrer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.96 1.08.08 2.16-.54 2.83-1.34"/>
+                </svg>
+                <span>App Store</span>
+              </a>
+              <a class="store-link" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2&hl=ru" target="_blank" rel="noopener noreferrer">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M3.609 1.814 13.792 12 3.61 22.186a1.75 1.75 0 0 1-.61-1.33V3.144c0-.517.224-.982.609-1.33zm10.89 10.893 2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198 2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658 16.8 8.99l-2.302 2.302-8.634-8.634z"/>
+                </svg>
+                <span>Google Play</span>
+              </a>
+            </div>
+          </div>
         </div>
-        <div class="qr-caption">Scan in Google Authenticator or 2FAS</div>
-        <button class="btn-subtle" onclick="copySecretKey()">Copy key (manual setup)</button>
       </div>
 
     </div>
@@ -1014,11 +1352,44 @@
       } catch (err) {}
     }
 
+    let qrFlipRendered = false;
+    function renderQrFlipIfNeeded() {
+      if (qrFlipRendered || !SECRET) return;
+      const box = document.getElementById('qrcode-flip');
+      if (!box) return;
+      box.innerHTML = '';
+      const label = EMAIL ? encodeURIComponent(EMAIL) : 'PlayStation';
+      const otpUri = 'otpauth://totp/PlayStation:' + label + '?secret=' + encodeURIComponent(SECRET) + '&issuer=PlayStation';
+      try {
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(box, { text: otpUri, width: 148, height: 148, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+          qrFlipRendered = true;
+        }
+      } catch (err) {}
+    }
+
     function toggleQr() {
       qrOpen = !qrOpen;
-      document.getElementById('qr-panel').classList.toggle('hidden', !qrOpen);
+      if (qrOpen) renderQrFlipIfNeeded();
+      const flipCard = document.getElementById('flip-card');
+      const btn = document.getElementById('qr-toggle-btn');
+
+      if (flipCard) {
+        const scene = flipCard.parentElement;
+        if (scene) {
+          scene.classList.remove('is-turning');
+          void scene.offsetWidth;
+          scene.classList.add('is-turning');
+          clearTimeout(scene._ft);
+          scene._ft = setTimeout(() => scene.classList.remove('is-turning'), 780);
+        }
+        flipCard.classList.toggle('flipped', qrOpen);
+      }
+      if (btn) {
+        btn.classList.toggle('open', qrOpen);
+        btn.setAttribute('aria-expanded', String(qrOpen));
+      }
       document.getElementById('qr-toggle-label').innerText = qrOpen ? 'Hide QR code' : 'Show QR code';
-      if (qrOpen) renderQrIfNeeded();
     }
 
     function togglePassVisibility() {
@@ -1192,13 +1563,31 @@
         if (remMs > 5000) return lerp(YELLOW, BLUE, (remMs - 5000) / 7000);
         return lerp(RED, YELLOW, remMs / 5000);
       }
+      const RING_C = 2 * Math.PI * 90;
       function frame() {
+        const remMs = 30000 - (Date.now() % 30000);
+        const ratio = remMs / 30000;
+        const color = barColor(remMs);
+
         const bar = document.getElementById('progress');
         if (bar) {
-          const remMs = 30000 - (Date.now() % 30000);
-          bar.style.transform = `scaleX(${(remMs / 30000).toFixed(5)})`;
-          bar.style.backgroundColor = barColor(remMs);
+          bar.style.transform = `scaleX(${ratio.toFixed(5)})`;
+          bar.style.backgroundColor = color;
         }
+
+        const ring = document.getElementById('ring-fg');
+        if (ring) {
+          ring.style.strokeDashoffset = (RING_C * (1 - ratio)).toFixed(2);
+          ring.style.stroke = color;
+        }
+
+        const cv = document.getElementById('code-val');
+        const rc = document.getElementById('ring-code-val');
+        if (cv && rc && rc.textContent !== cv.textContent) rc.textContent = cv.textContent;
+        const nv = document.getElementById('next-code-val');
+        const rn = document.getElementById('ring-next-val');
+        if (nv && rn && rn.textContent !== nv.textContent) rn.textContent = nv.textContent;
+
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
