@@ -7,6 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <title>PlayStation 2FA</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-base: #1c1f26;
@@ -151,6 +154,15 @@
     }
 
     /* Liquid Glass Aesthetic Card (no expensive live blur over moving layers = crisp 60 FPS) */
+    .ps-tile { display: none !important; }
+    #ps-bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
     .card {
       position: relative;
       z-index: 1;
@@ -503,12 +515,179 @@
       border-radius: 999px;
       z-index: 60;
     }
+    /* =====================================================================
+       MOCKUP: ГРАФИТ CARD + ORIGINAL ANIMATED PLAYSTATION SYMBOLS BACKDROP
+       ===================================================================== */
+    :root {
+      --bg-base: #0b0b0d;
+      --bg-gradient: linear-gradient(180deg, #0d0e11 0%, #09090b 100%);
+      --bg-vignette: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.02) 0%, rgba(7, 7, 9, 0.45) 85%);
+      --card-bg: rgba(16, 16, 19, 0.90);
+      --card-sheen: none;
+      --card-border: #2a2a30;
+      --card-shadow: 0 24px 56px rgba(0, 0, 0, 0.62), inset 0 1.5px 0 rgba(255, 255, 255, 0.08);
+      --head-bg: rgba(11, 11, 13, 0.82);
+      --surface-glass: rgba(10, 10, 12, 0.78);
+      --surface-border: #24242a;
+      --surface-inset: none;
+      --btn-glass-bg: #17171b;
+      --btn-glass-hover: #222228;
+      --btn-glass-border: #32323a;
+      --btn-glass-inset: none;
+      --cta-bg: #f4f4f2;
+      --cta-hover: #ffffff;
+      --cta-text: #0b0b0d;
+      --cta-border: #f4f4f2;
+      --cta-shadow: none;
+      --text-primary: #f4f4f2;
+      --text-secondary: #a1a1a6;
+      --text-muted: #76767d;
+      --code-color: #f4f4f2;
+      --code-shadow: none;
+      --track-bg: rgba(255, 255, 255, 0.08);
+      --accent: #0070d1;
+      --positive: #2ea043;
+      --negative: #ef4444;
+      --toast-bg: #1b1b20;
+      --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #f0f0ec;
+      --bg-gradient: linear-gradient(180deg, #f5f5f2 0%, #eaeae5 100%);
+      --bg-vignette: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.35) 0%, rgba(210, 210, 204, 0.25) 85%);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-sheen: none;
+      --card-border: #d4d4ce;
+      --card-shadow: 0 20px 48px rgba(0, 0, 0, 0.09);
+      --head-bg: rgba(245, 245, 242, 0.92);
+      --surface-glass: rgba(245, 245, 242, 0.85);
+      --surface-border: #dcdcd6;
+      --btn-glass-bg: #ffffff;
+      --btn-glass-hover: #ecece8;
+      --btn-glass-border: #cfcfc8;
+      --cta-bg: #111113;
+      --cta-hover: #242428;
+      --cta-text: #f5f5f2;
+      --cta-border: #111113;
+      --cta-shadow: none;
+      --text-primary: #111113;
+      --text-secondary: #525258;
+      --text-muted: #76767d;
+      --code-color: #111113;
+      --track-bg: rgba(17, 17, 19, 0.10);
+      --accent: #005bb5;
+      --positive: #1a7f37;
+      --negative: #dc2626;
+      --toast-bg: #111113;
+    }
+
+    .ps-tile { display: none !important; }
+    #ps-bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .card {
+      border-radius: 8px !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .card::before { display: none !important; }
+
+    .card-head {
+      padding: 14px 18px !important;
+      border-bottom: 1px solid var(--surface-border) !important;
+    }
+
+    .brand-mark {
+      width: auto !important;
+      height: auto !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      display: inline-flex;
+      gap: 5px;
+      color: var(--text-secondary);
+    }
+
+    .brand-title {
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      letter-spacing: -0.02em;
+    }
+
+    .status-quiet {
+      background: transparent !important;
+      border: none !important;
+      padding: 0 4px !important;
+      font-size: 12.5px !important;
+      font-weight: 500 !important;
+    }
+
+    .theme-btn {
+      border-radius: 4px !important;
+      width: 30px !important;
+      height: 30px !important;
+    }
+
+    .creds-box,
+    .code-box,
+    .qr-panel {
+      border-radius: 6px !important;
+      box-shadow: none !important;
+    }
+
+    .btn-mini {
+      border-radius: 4px !important;
+      font-weight: 500 !important;
+    }
+
+    .code-val {
+      font-family: var(--font-mono) !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.14em !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-track {
+      height: 3px !important;
+      border-radius: 2px !important;
+      overflow: hidden;
+    }
+
+    .timer-bar {
+      width: 100% !important;
+      border-radius: 2px !important;
+      transform-origin: left center;
+      will-change: transform;
+      transition: none !important;
+    }
+
+    .btn-primary {
+      border-radius: 4px !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-qr-toggle,
+    .btn-subtle {
+      border-radius: 4px !important;
+    }
+
+    .qr-frame {
+      border-radius: 6px !important;
+    }
   </style>
 </head>
 <body>
   <div class="bg-layer" aria-hidden="true">
-    <div class="ps-tile ps-tile-deep"></div>
-    <div class="ps-tile ps-tile-main"></div>
+    <canvas id="ps-bg-canvas"></canvas>
     <div class="bg-glow"></div>
   </div>
 
@@ -524,18 +703,15 @@
   <div class="card">
     <div class="card-head">
       <div class="brand">
-        <div class="brand-mark">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-          </svg>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="6,1.5 11,10.5 1,10.5"/></svg>
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="4.5"/></svg>
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/></svg>
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="8" height="8"/></svg>
         </div>
         <div class="brand-title">PlayStation 2FA</div>
       </div>
       <div class="head-right">
-        <div class="status-quiet">
-          <span class="dot-ok"></span>
-          <span>Secure</span>
-        </div>
         <button id="btn-theme-toggle" class="theme-btn" onclick="toggleTheme()" title="Switch light / dark theme" aria-label="Switch theme">
           <svg id="theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
@@ -1000,6 +1176,222 @@
 
     window.addEventListener('hashchange', initFromParams);
     initFromParams();
+  </script>
+  <script>
+    // Smooth 60fps blue -> yellow -> red progress bar synced with app.html
+    (function () {
+      const BLUE = [0, 112, 209];
+      const YELLOW = [245, 158, 11];
+      const RED = [239, 68, 68];
+      function lerp(a, b, t) {
+        const c = Math.max(0, Math.min(1, t));
+        return `rgb(${Math.round(a[0] + (b[0] - a[0]) * c)}, ${Math.round(a[1] + (b[1] - a[1]) * c)}, ${Math.round(a[2] + (b[2] - a[2]) * c)})`;
+      }
+      function barColor(remMs) {
+        if (remMs > 12000) return `rgb(${BLUE[0]}, ${BLUE[1]}, ${BLUE[2]})`;
+        if (remMs > 5000) return lerp(YELLOW, BLUE, (remMs - 5000) / 7000);
+        return lerp(RED, YELLOW, remMs / 5000);
+      }
+      function frame() {
+        const bar = document.getElementById('progress');
+        if (bar) {
+          const remMs = 30000 - (Date.now() % 30000);
+          bar.style.transform = `scaleX(${(remMs / 30000).toFixed(5)})`;
+          bar.style.backgroundColor = barColor(remMs);
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    // Interactive chaotic PlayStation symbols canvas with mouse repulsion & spin physics
+    (function () {
+      const canvas = document.getElementById('ps-bg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const SHAPES = ['tri', 'cir', 'x', 'sq'];
+      const DARK_PALETTE = {
+        tri: 'rgba(74, 222, 128, ALPHA)',
+        cir: 'rgba(251, 113, 133, ALPHA)',
+        x:   'rgba(96, 165, 250, ALPHA)',
+        sq:  'rgba(244, 114, 182, ALPHA)'
+      };
+      const LIGHT_PALETTE = {
+        tri: 'rgba(22, 163, 74, ALPHA)',
+        cir: 'rgba(225, 29, 72, ALPHA)',
+        x:   'rgba(37, 99, 235, ALPHA)',
+        sq:  'rgba(192, 38, 211, ALPHA)'
+      };
+
+      let W = 0, H = 0, dpr = 1;
+      let particles = [];
+      const mouse = { x: -9999, y: -9999, active: false };
+
+      function makeParticles() {
+        const area = W * H;
+        const isMobile = W < 640;
+        const count = isMobile
+          ? Math.max(85, Math.min(115, Math.floor(area / 4500)))
+          : Math.max(150, Math.min(260, Math.floor(area / 5200)));
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          const depth = Math.random() < 0.45 ? 0 : 1; // 0 = far muted, 1 = mid crisp
+          const size = depth ? (8 + Math.random() * 8) : (5 + Math.random() * 4.5);
+          const angle = Math.random() * Math.PI * 2;
+          const speed = depth ? (0.16 + Math.random() * 0.25) : (0.07 + Math.random() * 0.13);
+          particles.push({
+            shape: SHAPES[i % 4],
+            depth,
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            baseVx: Math.cos(angle) * speed,
+            baseVy: Math.sin(angle) * speed,
+            size,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * (depth ? 0.011 : 0.006),
+            baseVRot: (Math.random() - 0.5) * (depth ? 0.011 : 0.006),
+            alpha: depth ? (0.19 + Math.random() * 0.13) : (0.08 + Math.random() * 0.07)
+          });
+        }
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        makeParticles();
+      }
+
+      function drawShape(p, strokeStyle) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = p.depth ? 1.75 : 1.3;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const r = p.size;
+
+        ctx.beginPath();
+        if (p.shape === 'tri') {
+          ctx.moveTo(0, -r * 0.95);
+          ctx.lineTo(r * 0.9, r * 0.72);
+          ctx.lineTo(-r * 0.9, r * 0.72);
+          ctx.closePath();
+        } else if (p.shape === 'cir') {
+          ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2);
+        } else if (p.shape === 'x') {
+          const d = r * 0.72;
+          ctx.moveTo(-d, -d); ctx.lineTo(d, d);
+          ctx.moveTo(d, -d); ctx.lineTo(-d, d);
+        } else {
+          const s = r * 1.45;
+          const h = s / 2;
+          const cr = 2.2;
+          ctx.roundRect ? ctx.roundRect(-h, -h, s, s, cr) : ctx.rect(-h, -h, s, s);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function tick() {
+        if (document.hidden) {
+          if (!reduced) requestAnimationFrame(tick);
+          return;
+        }
+        ctx.clearRect(0, 0, W, H);
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const palette = isLight ? LIGHT_PALETTE : DARK_PALETTE;
+        const repelRadius = 150;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          if (!reduced) {
+            if (mouse.active) {
+              const dx = p.x - mouse.x;
+              const dy = p.y - mouse.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist > 0.1 && dist < repelRadius) {
+                const force = Math.pow(1 - dist / repelRadius, 2) * (p.depth ? 1.35 : 0.65);
+                p.vx += (dx / dist) * force;
+                p.vy += (dy / dist) * force;
+                p.vRot += (dx > 0 ? 1 : -1) * force * 0.035;
+              }
+            }
+
+            // Smooth damping back toward gentle chaotic drift
+            p.vx += (p.baseVx - p.vx) * 0.035;
+            p.vy += (p.baseVy - p.vy) * 0.035;
+            p.vRot += (p.baseVRot - p.vRot) * 0.04;
+
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vRot;
+
+            const pad = p.size + 18;
+            if (p.x < -pad) p.x = W + pad;
+            else if (p.x > W + pad) p.x = -pad;
+            if (p.y < -pad) p.y = H + pad;
+            else if (p.y > H + pad) p.y = -pad;
+          }
+
+          const boostAlpha = isLight ? Math.min(0.45, p.alpha * 1.35) : p.alpha;
+          const color = palette[p.shape].replace('ALPHA', boostAlpha.toFixed(3));
+          drawShape(p, color);
+        }
+
+        if (!reduced) requestAnimationFrame(tick);
+      }
+
+      function scatterAt(cx, cy) {
+        if (reduced) return;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const dx = p.x - cx;
+          const dy = p.y - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.1 && dist < 210) {
+            const kick = (1 - dist / 210) * (p.depth ? 6.5 : 3.2);
+            p.vx += (dx / dist) * kick;
+            p.vy += (dy / dist) * kick;
+            p.vRot += (Math.random() - 0.5) * 0.18;
+          }
+        }
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      }, { passive: true });
+
+      window.addEventListener('pointerleave', () => { mouse.active = false; });
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'touch') mouse.active = false;
+      }, { passive: true });
+      window.addEventListener('pointercancel', () => { mouse.active = false; }, { passive: true });
+
+      window.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') {
+          mouse.x = e.clientX;
+          mouse.y = e.clientY;
+          mouse.active = true;
+        }
+        scatterAt(e.clientX, e.clientY);
+      }, { passive: true });
+
+      window.addEventListener('resize', resize);
+      resize();
+      tick();
+    })();
   </script>
 </body>
 </html>
